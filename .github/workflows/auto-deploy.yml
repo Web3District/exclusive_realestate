@@ -1,0 +1,39 @@
+name: Auto-Deploy to Vercel
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Install Vercel CLI
+        run: npm install -g vercel
+      
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel --prod --yes --token=$VERCEL_TOKEN
+      
+      - name: Get Deployment URL
+        id: deployment
+        run: |
+          DEPLOY_URL=$(vercel --prod --token=$VERCEL_TOKEN)
+          echo "deployment_url=$DEPLOY_URL" >> $GITHUB_OUTPUT
+      
+      - name: Notify Deployment
+        run: |
+          echo "✅ Deployed to: ${{ steps.deployment.outputs.deployment_url }}"
+          echo "Share this URL with testers!"
